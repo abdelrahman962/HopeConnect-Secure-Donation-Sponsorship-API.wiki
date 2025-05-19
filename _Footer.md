@@ -19,7 +19,7 @@ Technology Used:
 
 * API: RESTFUL API
 
-Motivation: A RESTful API architecture was adopted to enable seamless communication between diverse client applications (e.g., a web frontend, mobile apps, potential integrations with other platforms). REST principles, such as statelessness, resource-based URLs, and the use of standard HTTP methods (GET, POST, PUT, DELETE), ensure interoperability and scalability. This approach allows different parts of the system to evolve independently.
+Motivation: A RESTful API architecture was adopted to enable seamless communication between diverse client applications. REST principles, such as statelessness, resource-based URLs, and the use of standard HTTP methods (GET, POST, PUT, DELETE), ensure interoperability and scalability. This approach allows different parts of the system to evolve independently.
 
 
 * Architecture: we used the Model-View-controller (MVC) architectural pattern, to ensure a clear separation of concerns, which improves testability, maintainability and organizing code:
