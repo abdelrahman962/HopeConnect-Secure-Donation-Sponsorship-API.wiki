@@ -15,7 +15,7 @@ Key Features:
 Technology Used:
 * Backend: Node.js and Express.js and Visual studio code.
 
-* Database: MYSQL
+* Database: MYSQL, [[Database]]
 
 * API: RESTFUL API
 
