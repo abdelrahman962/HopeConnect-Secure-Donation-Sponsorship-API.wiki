@@ -1,4 +1,84 @@
-Okay, let's document the API endpoints specifically related to user management :
+firstLet's document the authentication and authorization middleware you've provided in `authMiddleware.js`.
+
+### Authentication and Authorization Middleware Documentation
+
+The module (`authMiddleware.js`) provides middleware functions for authenticating users using JWT (JSON Web Tokens) and authorizing access based on user roles.
+
+**1. `authenticateToken`**
+
+  - **Purpose:** This middleware function is responsible for verifying the JWT sent in the `Authorization` header of a request.
+  - **How it works:**
+      - It extracts the token from the `Authorization` header, expecting it to be in the format `Bearer <token>`.
+      - If the token is missing, it returns a `401 Unauthorized` response with the message "Access token missing".
+      - It then uses the `jwt.verify()` method to verify the token against the secret key stored in the `JWT_SECRET` environment variable.
+      - **Verification outcomes:**
+          - If the token is invalid or has expired:
+              - For `TokenExpiredError`, it returns a `403 Forbidden` response with the message "Token expired. Please log in again."
+              - For `JsonWebTokenError` (indicating an invalid format or signature), it returns a `403 Forbidden` response with the message "Invalid token. Please log in again."
+              - For other verification errors, it returns a `403 Forbidden` response with the message "Could not authenticate token."
+          - If the token is successfully verified, the decoded user information from the token is attached to the `req.user` object, and the next middleware in the request pipeline is called using `next()`.
+  - **Usage:** This middleware should be applied to any route that requires a logged-in user.
+
+<!-- end list -->
+
+```javascript
+const express = require('express');
+const router = express.Router();
+const someController = require('../controllers/someController');
+const { authenticateToken } = require('../middleware/authMiddleware');
+
+router.get('/protected', authenticateToken, someController.protectedRoute);
+```
+
+**2. `authorizeRole(requiredRole)`**
+
+  - **Purpose:** This middleware function is a factory that creates role-based authorization middleware. It checks if the `req.user` object (which should have been populated by `authenticateToken`) has a `role` property that matches the `requiredRole` specified when calling this function.
+  - **How it works:**
+      - It takes `requiredRole` (a string representing the allowed role, e.g., 'admin', 'donor') as an argument and returns another middleware function.
+      - The returned middleware function accesses the `req.user` object.
+      - If `req.user` is missing or its `role` property does not match the `requiredRole`, it returns a `403 Forbidden` response with a message indicating that access is denied to users with the specified role.
+      - If the user's role matches the `requiredRole`, the next middleware in the request pipeline is called using `next()`.
+  - **Usage:** This middleware should be chained after `authenticateToken` on routes that have specific role-based access control.
+
+<!-- end list -->
+
+```javascript
+const express = require('express');
+const router = express.Router();
+const adminController = require('../controllers/adminController');
+const { authenticateToken, authorizeRole } = require('../middleware/authMiddleware');
+
+router.post('/admin/create', authenticateToken, authorizeRole('admin'), adminController.createResource);
+router.get('/donor/profile', authenticateToken, authorizeRole('donor'), donorController.getProfile);
+```
+
+**3. `verifyOrphanage`**
+
+  - **Purpose:** This middleware function specifically verifies if a user identified by their email (passed as a route parameter) exists as an orphanage in the database and if that orphanage account is marked as verified.
+  - **How it works:**
+      - It extracts the `email` parameter from the request route (`req.params.email`).
+      - It calls the `Orphanage.getByEmail()` model function (which you'll need to ensure is correctly implemented to fetch an orphanage by email from your database).
+      - **Verification outcomes:**
+          - If there's an error during the database query, it returns a `500 Internal Server Error` with the message "Error checking orphanage."
+          - If no orphanage is found with the provided email, it returns a `403 Forbidden` response with the message "Only orphanages can create campaigns."
+          - If an orphanage is found, but its `verified` property is false, it returns a `403 Forbidden` response with the message "Orphanage must be verified to create campaigns."
+          - If the orphanage exists and is verified, the orphanage object is optionally attached to `req.orphanage` for use in subsequent middleware or route handlers, and `next()` is called.
+  - **Usage:** This middleware is used on routes where only verified orphanage accounts should have access, often identified by their email in the route.
+
+<!-- end list -->
+
+```javascript
+const express = require('express');
+const router = express.Router();
+const donationController = require('../controllers/donationController');
+const { verifyOrphanage } = require('../middleware/authMiddleware');
+
+router.post('/create/:email/campaign', verifyOrphanage, donationController.createCampaign);
+```
+
+
+
+
 
 ### /api/users Endpoint
 
