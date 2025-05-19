@@ -398,7 +398,7 @@ This endpoint provides functionalities for recording donations, retrieving donat
         ```json
         {
           "user_id": "Number (Required, ID of the donating user)",
-          "type": "String (Required, e.g., 'one-time', 'recurring')",
+          "type": "String (Required, e.g., 'money', 'food')",
           "amount": "Number (Required, donation amount)",
           "orphanage_id": "Number (Conditional, required if 'donation_for' is 'orphanage')",
           "campaign_id": "Number (Conditional, required if 'donation_for' is 'emergency_campaign')",
